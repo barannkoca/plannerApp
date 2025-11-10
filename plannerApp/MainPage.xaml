@@ -1,0 +1,320 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:plannerApp"
+             x:Class="plannerApp.MainPage"
+             x:DataType="local:MainPage"
+             BackgroundColor="#F5F7FA">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+
+            <!-- HEADER SECTION -->
+            <Border BackgroundColor="#4A90E2" 
+                    StrokeThickness="0"
+                    Stroke="Transparent"
+                    Padding="20">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="15"/>
+                </Border.StrokeShape>
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="📅 Daily Planner" 
+                           FontSize="28" 
+                           FontAttributes="Bold"
+                           TextColor="White"
+                           HorizontalOptions="Center"/>
+                    <Label x:Name="CurrentDateLabel"
+                           FontSize="16"
+                           TextColor="White"
+                           HorizontalOptions="Center"
+                           Opacity="0.9"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- INPUT SECTION -->
+            <Border BackgroundColor="White" 
+                    StrokeThickness="0"
+                    Stroke="Transparent"
+                    Padding="15">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12"/>
+                </Border.StrokeShape>
+                <VerticalStackLayout Spacing="12">
+
+                    <Label Text="Add New Task" 
+                           FontSize="18" 
+                           FontAttributes="Bold"
+                           TextColor="#2C3E50"/>
+
+                    <!-- Task Title -->
+                    <Entry x:Name="TaskTitleEntry"
+                           Placeholder="Task title..."
+                           PlaceholderColor="#95A5A6"
+                           BackgroundColor="#ECF0F1"
+                           TextColor="#2C3E50"
+                           HeightRequest="45"/>
+
+                    <!-- Task Time -->
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                        <Label Grid.Column="0"
+                               Text="⏰ Time:" 
+                               VerticalOptions="Center"
+                               FontSize="16"
+                               TextColor="#34495E"/>
+                        <TimePicker Grid.Column="1"
+                                    x:Name="TaskTimePicker"
+                                    BackgroundColor="#ECF0F1"
+                                    TextColor="#2C3E50"/>
+                    </Grid>
+
+                    <!-- Priority Selector -->
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                        <Label Grid.Column="0"
+                               Text="Priority:" 
+                               VerticalOptions="Center"
+                               FontSize="16"
+                               TextColor="#34495E"/>
+                        <Picker Grid.Column="1"
+                                x:Name="PriorityPicker"
+                                BackgroundColor="#ECF0F1"
+                                TextColor="#2C3E50">
+                            <Picker.Items>
+                                <x:String>🔴 High</x:String>
+                                <x:String>🟡 Medium</x:String>
+                                <x:String>🟢 Low</x:String>
+                            </Picker.Items>
+                        </Picker>
+                    </Grid>
+
+                    <!-- Is Important Checkbox -->
+                    <HorizontalStackLayout Spacing="10">
+                        <CheckBox x:Name="IsImportantCheckBox"
+                                  Color="#E74C3C"/>
+                        <Label Text="Mark as Important" 
+                               VerticalOptions="Center"
+                               FontSize="16"
+                               TextColor="#34495E"/>
+                    </HorizontalStackLayout>
+
+                    <!-- Add Button - ICommand binding -->
+                    <Button Text="➕ Add Task"
+                            Command="{Binding AddTaskCommand}"
+                            BackgroundColor="#27AE60"
+                            TextColor="White"
+                            CornerRadius="8"
+                            HeightRequest="50"
+                            FontAttributes="Bold"
+                            FontSize="16"
+                            Margin="0,10,0,0"/>
+
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- FILTER SECTION -->
+            <Border BackgroundColor="White" 
+                    StrokeThickness="0"
+                    Stroke="Transparent"
+                    Padding="15">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12"/>
+                </Border.StrokeShape>
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                    <Button Grid.Column="0"
+                            Text="All Tasks"
+                            Command="{Binding ShowAllCommand}"
+                            BackgroundColor="{Binding AllButtonColor}"
+                            TextColor="White"
+                            CornerRadius="8"
+                            HeightRequest="45"
+                            FontSize="14"/>
+
+                    <Button Grid.Column="1"
+                            Text="Pending"
+                            Command="{Binding ShowPendingCommand}"
+                            BackgroundColor="{Binding PendingButtonColor}"
+                            TextColor="White"
+                            CornerRadius="8"
+                            HeightRequest="45"
+                            FontSize="14"/>
+
+                    <Button Grid.Column="2"
+                            Text="Completed"
+                            Command="{Binding ShowCompletedCommand}"
+                            BackgroundColor="{Binding CompletedButtonColor}"
+                            TextColor="White"
+                            CornerRadius="8"
+                            HeightRequest="45"
+                            FontSize="14"/>
+                </Grid>
+            </Border>
+
+            <!-- TASKS LIST SECTION -->
+            <Border BackgroundColor="White" 
+                    StrokeThickness="0"
+                    Stroke="Transparent"
+                    Padding="15">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12"/>
+                </Border.StrokeShape>
+                <VerticalStackLayout Spacing="10">
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Margin="0,0,0,10">
+                        <Label Grid.Column="0"
+                               x:Name="TasksSectionTitle"
+                               Text="📋 Today's Tasks" 
+                               FontSize="18" 
+                               FontAttributes="Bold"
+                               TextColor="#2C3E50"/>
+                        <Label Grid.Column="1"
+                               x:Name="TaskCountLabel"
+                               Text="0 tasks"
+                               FontSize="14"
+                               TextColor="#7F8C8D"
+                               VerticalOptions="Center"/>
+                    </Grid>
+
+                    <!-- Tasks CollectionView with ObservableCollection binding -->
+                    <CollectionView x:Name="TasksCollectionView"
+                                    ItemsSource="{Binding FilteredTasks}"
+                                    SelectionMode="None">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="local:PlannerTask">
+                                <Border BackgroundColor="#F8F9FA" 
+                                        StrokeThickness="1"
+                                        Stroke="#E0E0E0"
+                                        Padding="12"
+                                        Margin="0,5">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="8"/>
+                                    </Border.StrokeShape>
+                                    <Grid RowDefinitions="Auto,Auto" 
+                                          ColumnDefinitions="Auto,*,Auto,Auto">
+
+                                        <!-- Complete Checkbox -->
+                                        <CheckBox Grid.Row="0" Grid.Column="0" 
+                                                  Grid.RowSpan="2"
+                                                  IsChecked="{Binding IsCompleted}"
+                                                  Color="#27AE60"
+                                                  VerticalOptions="Center"
+                                                  CheckedChanged="OnTaskCompletedChanged"/>
+
+                                        <!-- Task Title -->
+                                        <Label Grid.Row="0" Grid.Column="1"
+                                               Text="{Binding Title}"
+                                               FontSize="16"
+                                               FontAttributes="Bold"
+                                               TextColor="{Binding TitleColor}"
+                                               TextDecorations="{Binding TitleDecoration}"
+                                               LineBreakMode="WordWrap"
+                                               Margin="10,0,0,0"/>
+
+                                        <!-- Task Details -->
+                                        <HorizontalStackLayout Grid.Row="1" Grid.Column="1" 
+                                                               Spacing="15" 
+                                                               Margin="10,5,0,0">
+                                            <Label Text="{Binding TimeDisplay}"
+                                                   FontSize="13"
+                                                   TextColor="#7F8C8D"/>
+                                            <Label Text="{Binding Priority}"
+                                                   FontSize="13"/>
+                                            <Label Text="{Binding ImportantBadge}"
+                                                   FontSize="13"
+                                                   IsVisible="{Binding IsImportant}"/>
+                                        </HorizontalStackLayout>
+
+                                        <!-- Completed Badge -->
+                                        <Label Grid.Row="0" Grid.Column="2"
+                                               Grid.RowSpan="2"
+                                               Text="✅"
+                                               FontSize="24"
+                                               IsVisible="{Binding IsCompleted}"
+                                               VerticalOptions="Center"
+                                               Margin="0,0,5,0"/>
+
+                                        <!-- Delete Button -->
+                                        <Button Grid.Row="0" Grid.Column="3" 
+                                                Grid.RowSpan="2"
+                                                Text="🗑️"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type local:MainPage}}, Path=DeleteTaskCommand}"
+                                                CommandParameter="{Binding .}"
+                                                BackgroundColor="#E74C3C"
+                                                TextColor="White"
+                                                CornerRadius="5"
+                                                WidthRequest="40"
+                                                HeightRequest="40"
+                                                Padding="0"
+                                                VerticalOptions="Center"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+
+                        <CollectionView.EmptyView>
+                            <VerticalStackLayout Padding="20" Spacing="10">
+                                <Label Text="📝" 
+                                       FontSize="50"
+                                       HorizontalOptions="Center"/>
+                                <Label x:Name="EmptyViewLabel"
+                                       Text="No tasks yet!" 
+                                       FontSize="16"
+                                       TextColor="#95A5A6"
+                                       HorizontalOptions="Center"/>
+                            </VerticalStackLayout>
+                        </CollectionView.EmptyView>
+                    </CollectionView>
+
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- STATISTICS SECTION -->
+            <Border BackgroundColor="White" 
+                    StrokeThickness="0"
+                    Stroke="Transparent"
+                    Padding="15">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12"/>
+                </Border.StrokeShape>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="20">
+                    <VerticalStackLayout Grid.Column="0" Spacing="5">
+                        <Label Text="✅" FontSize="24" HorizontalOptions="Center"/>
+                        <Label x:Name="CompletedCountLabel" 
+                               Text="0" 
+                               FontSize="20" 
+                               FontAttributes="Bold"
+                               TextColor="#27AE60"
+                               HorizontalOptions="Center"/>
+                        <Label Text="Completed" 
+                               FontSize="12" 
+                               TextColor="#7F8C8D"
+                               HorizontalOptions="Center"/>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Column="1" Spacing="5">
+                        <Label Text="⏳" FontSize="24" HorizontalOptions="Center"/>
+                        <Label x:Name="PendingCountLabel" 
+                               Text="0" 
+                               FontSize="20" 
+                               FontAttributes="Bold"
+                               TextColor="#E67E22"
+                               HorizontalOptions="Center"/>
+                        <Label Text="Pending" 
+                               FontSize="12" 
+                               TextColor="#7F8C8D"
+                               HorizontalOptions="Center"/>
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <!-- CLEAR ALL BUTTON -->
+            <Button Text="🗑️ Clear All Tasks"
+                    Command="{Binding ClearAllCommand}"
+                    BackgroundColor="#E74C3C"
+                    TextColor="White"
+                    CornerRadius="8"
+                    HeightRequest="45"
+                    Margin="0,10,0,20"/>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>
